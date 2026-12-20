@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A composite GitHub Action (`action.yml`).
+  - It runs diff mode on pull requests and a full scan otherwise.
+  - It writes SARIF for code scanning and a Markdown job summary, and gates on
+    `fail-on`.
+  - Inputs reach the shell only through environment variables.
+- The repository scans itself with the action (`.github/workflows/whatruns.yml`).
 - `whatruns diff <base> [path] [--head <ref>]` reports only new execution points
   and new findings compared to a git ref.
   - It reads git objects directly, with no checkout, using hardened git flags.

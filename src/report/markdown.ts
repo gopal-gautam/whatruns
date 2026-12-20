@@ -34,9 +34,8 @@ export function renderMarkdown(report: ScanReport): string {
         `**${report.diff.added}** new execution point(s), ${report.diff.removed.length} removed.${suppressed}`,
     );
   } else {
-    out.push(
-      `${s.executions} execution point(s) across ${s.tools.length} tool(s) in \`${cell(report.root)}\`.${suppressed}`,
-    );
+    const tools = new Set(report.executions.filter((e) => e.kind !== "context").map((e) => e.tool)).size;
+    out.push(`${s.executions} execution point(s) across ${tools} tool(s) in \`${cell(report.root)}\`.${suppressed}`);
   }
 
   const execs = new Map(report.executions.map((e) => [e.id, e]));

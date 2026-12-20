@@ -179,6 +179,27 @@ create noise, because execution point ids don't depend on line numbers.
 In `diff` mode, the config is read from the **base** ref, never from the PR. A PR
 can't add a `.whatruns.yml` that silences itself.
 
+## GitHub Action
+
+```yaml
+- uses: actions/checkout@v7
+  with:
+    persist-credentials: false
+- id: whatruns
+  uses: gopal-gautam/whatruns@main # pin a tag or SHA in production
+  with:
+    fail-on: high # diff mode on PRs, full scan on pushes
+- if: always() && steps.whatruns.outputs.sarif-file != ''
+  uses: github/codeql-action/upload-sarif@v4
+  with:
+    sarif_file: ${{ steps.whatruns.outputs.sarif-file }}
+    category: whatruns
+```
+
+Findings show up as code scanning alerts and in the job summary. See
+[docs/github-action.md](docs/github-action.md) for all inputs. This repository
+[scans itself](.github/workflows/whatruns.yml) with the action.
+
 ## Library use
 
 ```ts
@@ -205,7 +226,8 @@ The JSON report (`--format json`) has a stable `schemaVersion`. See
 
 - [x] `whatruns diff <base>`: report only new or changed execution points in a PR
 - [x] SARIF output for GitHub code scanning, Markdown output for PR comments
-- [ ] A GitHub Action
+- [x] A GitHub Action
+- [ ] npm release and a pinned `v0` action tag
 - [ ] Follow referenced scripts (`./setup.sh`) one level deep
 - [ ] More surfaces: JetBrains, Continue, Kiro, opencode, Cline, Roo, Aider, Amp, Nix `shellHook`, `.code-workspace` files
 - [ ] AI agents in CI: untrusted PR input flowing into agent actions in GitHub workflows

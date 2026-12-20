@@ -1,0 +1,76 @@
+name: whatruns
+description: Map and gate what a repository can execute in AI coding agents, editors and toolchains (hooks, MCP servers, tasks, devcontainers, git hooks, install scripts).
+author: Gopal Gautam
+branding:
+  icon: eye
+  color: red
+
+inputs:
+  path:
+    description: Directory to scan, relative to the workspace.
+    default: "."
+  mode:
+    description: "`scan` (whole repository), `diff` (only what the PR adds), or `auto` (diff on pull_request events, scan otherwise)."
+    default: auto
+  base:
+    description: Base git ref for diff mode. Defaults to `origin/<PR base branch>`, which is fetched automatically.
+    default: ""
+  fail-on:
+    description: Fail the step when a finding is at or above this severity (info|low|medium|high|critical|none).
+    default: high
+  sarif:
+    description: Path of the SARIF file to write. Set to an empty string to skip SARIF.
+    default: whatruns.sarif
+  summary:
+    description: Write a Markdown report to the job summary.
+    default: "true"
+  args:
+    description: Extra command line arguments, e.g. `--surface claude-code,vscode` or `--no-config`.
+    default: ""
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF file, if one was written.
+    value: ${{ steps.run.outputs.sarif-file }}
+  exit-code:
+    description: "0 = ok, 1 = findings at or above fail-on, 2 = error."
+    value: ${{ steps.run.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check Node.js
+      id: node
+      shell: bash
+      run: |
+        major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
+        if [ "$major" -ge 22 ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+    - name: Set up Node.js
+      if: steps.node.outputs.ok != 'true'
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+
+    - name: Build whatruns
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        if [ ! -f dist/bin.js ]; then
+          npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+          npm run build --silent
+        fi
+
+    - name: Run whatruns
+      id: run
+      shell: bash
+      env:
+        WHATRUNS_BIN: ${{ github.action_path }}/dist/bin.js
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF: ${{ inputs.sarif }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+        INPUT_ARGS: ${{ inputs.args }}
+      run: bash "${{ github.action_path }}/scripts/action.sh"
