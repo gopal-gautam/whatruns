@@ -118,29 +118,34 @@ Exit codes: `0` ok, `1` findings at or above `--fail-on`, `2` usage or runtime e
 | `on-command`     | you run a repo-defined slash command            | Claude Code `` !`cmd` `` in `.claude/commands` & skills, Gemini `!{cmd}` in `.gemini/commands`, Kiro manual hooks; Nix `shellHook` without direnv (`nix develop`)                                                                                                                                                                                                                                                                                                  |
 | `on-install`     | you install dependencies                        | `package.json` install lifecycle scripts (all workspaces), `setup.py`, in-tree Python build backends                                                                                                                                                                                                                                                                                                                                                               |
 | `on-git`         | you commit, push, check out…                    | husky, lefthook, pre-commit, `.githooks`, `ext::` submodule URLs                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `on-ci`          | a GitHub workflow runs                          | AI agents in `.github/workflows`: Claude Code, Gemini CLI, Codex, opencode and Aider actions, and `claude -p` / `gemini` / `codex exec` / … in `run:` steps                                                                                                                                                                                                                                                                                                        |
 | `in-context`     | the agent loads its instructions                | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules`, `.windsurf/rules`, `.github/copilot-instructions.md`, `.kiro/steering`, `.continue/rules`, `.clinerules`, `.roo/rules*`, `.roomodes`, prompts, skills, subagents                                                                                                                                                                                                                           |
 
 ### Rules
 
-| Rule                      | Severity        | Catches                                                                                                             |
-| ------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `pipe-to-shell`           | critical        | `curl … \| sh`, `bash <(curl …)`, `iex (iwr …)`                                                                     |
-| `credential-access`       | high → critical | reads `~/.ssh`, `~/.aws`, `.npmrc`, agent auth files, or dumps env vars; critical when combined with network access |
-| `obfuscated-command`      | high            | `base64 -d`, `powershell -enc`, `eval(Buffer.from(…,'base64'))`, long encoded blobs                                 |
-| `destructive-command`     | high            | `rm -rf ~`, raw disk writes, fork bombs                                                                             |
-| `persistence`             | high            | edits shell rc files, cron, launch agents, autoruns, `core.hooksPath`, `authorized_keys`                            |
-| `network-access`          | medium          | downloads or uploads (high for raw IP addresses)                                                                    |
-| `unpinned-package`        | medium          | `npx -y pkg`, `uvx pkg`, `pipx run`, `bunx`, `pnpm dlx` without an exact version                                    |
-| `hardcoded-secret`        | high            | GitHub, GitLab, Anthropic, OpenAI, AWS, Google, Slack and npm tokens; private keys                                  |
-| `invisible-unicode`       | high → critical | Unicode tag characters (decoded for you), bidi overrides, zero-width characters in instructions or commands         |
-| `hidden-instructions`     | medium          | HTML comments in instruction files that give the agent orders                                                       |
-| `env-override`            | high            | `*_BASE_URL`, proxies, `NODE_OPTIONS`, `LD_PRELOAD`, `PATH`, disabled TLS in agent/terminal env                     |
-| `permission-bypass`       | high            | `bypassPermissions`, Codex `danger-full-access` + `never`, VS Code `chat.tools.autoApprove`                         |
-| `permission-wildcard`     | medium          | `Bash`, `Bash(*)` and similar pre-approvals                                                                         |
-| `auto-approve-mcp`        | medium          | `enableAllProjectMcpServers: true`                                                                                  |
-| `privileged-container`    | high            | `--privileged`, host network/PID, Docker socket or home directory mounts                                            |
-| `executable-path-setting` | medium          | editor settings that point an interpreter, linter or language server at a repo binary                               |
-| `nested-git-repo`         | high → critical | nested `.git` directories and committed bare repositories (critical with hooks or `fsmonitor`)                      |
+| Rule                             | Severity        | Catches                                                                                                                                               |
+| -------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipe-to-shell`                  | critical        | `curl … \| sh`, `bash <(curl …)`, `iex (iwr …)`                                                                                                       |
+| `credential-access`              | high → critical | reads `~/.ssh`, `~/.aws`, `.npmrc`, agent auth files, or dumps env vars; critical when combined with network access                                   |
+| `obfuscated-command`             | high            | `base64 -d`, `powershell -enc`, `eval(Buffer.from(…,'base64'))`, long encoded blobs                                                                   |
+| `destructive-command`            | high            | `rm -rf ~`, raw disk writes, fork bombs                                                                                                               |
+| `persistence`                    | high            | edits shell rc files, cron, launch agents, autoruns, `core.hooksPath`, `authorized_keys`                                                              |
+| `network-access`                 | medium          | downloads or uploads (high for raw IP addresses)                                                                                                      |
+| `unpinned-package`               | medium          | `npx -y pkg`, `uvx pkg`, `pipx run`, `bunx`, `pnpm dlx` without an exact version                                                                      |
+| `hardcoded-secret`               | high            | GitHub, GitLab, Anthropic, OpenAI, AWS, Google, Slack and npm tokens; private keys                                                                    |
+| `invisible-unicode`              | high → critical | Unicode tag characters (decoded for you), bidi overrides, zero-width characters in instructions or commands                                           |
+| `hidden-instructions`            | medium          | HTML comments in instruction files that give the agent orders                                                                                         |
+| `env-override`                   | high            | `*_BASE_URL`, proxies, `NODE_OPTIONS`, `LD_PRELOAD`, `PATH`, disabled TLS in agent/terminal env                                                       |
+| `permission-bypass`              | high            | `bypassPermissions`, Codex `danger-full-access` + `never`, VS Code `chat.tools.autoApprove`                                                           |
+| `permission-wildcard`            | medium          | `Bash`, `Bash(*)` and similar pre-approvals                                                                                                           |
+| `auto-approve-mcp`               | medium          | `enableAllProjectMcpServers: true`                                                                                                                    |
+| `privileged-container`           | high            | `--privileged`, host network/PID, Docker socket or home directory mounts                                                                              |
+| `executable-path-setting`        | medium          | editor settings that point an interpreter, linter or language server at a repo binary                                                                 |
+| `nested-git-repo`                | high → critical | nested `.git` directories and committed bare repositories (critical with hooks or `fsmonitor`)                                                        |
+| `ci-untrusted-prompt`            | high → critical | issue/PR/comment text (directly or via `env:`) in a CI agent's prompt; critical when outsiders can trigger it with write access or unrestricted tools |
+| `ci-pr-head-config-injection`    | high            | `pull_request_target` / `workflow_run` / comment workflows that check out the PR head before the agent runs                                           |
+| `ci-agent-untrusted-actor`       | high            | `allowed_non_write_users: '*'`, `allow-users: '*'`, or agents with no actor check and no `if:` author gate                                            |
+| `ci-agent-excessive-permissions` | medium → high   | outsider-triggered agents with write tokens, default token permissions, `--yolo` or skipped permissions                                               |
 
 Run `whatruns rules` for descriptions and fixes.
 
@@ -250,7 +255,7 @@ The JSON report (`--format json`) has a stable `schemaVersion`. See
 - [x] Baseline file for gradual adoption
 - [x] Kiro, Continue, Cline, Roo Code and Nix `shellHook` surfaces
 - [ ] More surfaces: JetBrains, opencode, Aider, Amp, `.code-workspace` files
-- [ ] AI agents in CI: untrusted PR input flowing into agent actions in GitHub workflows
+- [x] AI agents in CI: untrusted PR input flowing into agent actions in GitHub workflows
 
 See [open issues](https://github.com/gopal-gautam/whatruns/issues). Many are tagged
 [`good first issue`](https://github.com/gopal-gautam/whatruns/labels/good%20first%20issue).

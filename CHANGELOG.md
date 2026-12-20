@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `github-actions` surface: AI agents in GitHub workflows become `on-ci`
+  execution points (kind `ci-agent`). Adapters cover
+  `anthropics/claude-code-action`, `claude-code-base-action`,
+  `google-github-actions/run-gemini-cli`, `openai/codex-action`, the opencode
+  action and `mirrajabi/aider-github-action`, plus AI CLIs in `run:` steps. New
+  rules:
+  - `ci-untrusted-prompt`
+  - `ci-pr-head-config-injection`
+  - `ci-agent-untrusted-actor`
+  - `ci-agent-excessive-permissions`
 - New surfaces:
   - `kiro`: agent hooks in `.kiro/hooks/*.json` (Kiro 1.0) and `*.kiro.hook`
     (0.x), steering files, and `.kiro/settings/mcp.json` (flags

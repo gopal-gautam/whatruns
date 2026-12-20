@@ -72,6 +72,38 @@ export const CONFIG_RULES: RuleMeta[] = [
     fix: "Drop the flag or mount unless the project truly needs it, and document why.",
   },
   {
+    id: "ci-untrusted-prompt",
+    title: "Untrusted text reaches a CI agent's prompt",
+    severity: "high",
+    description:
+      "A GitHub workflow puts attacker-controlled text (issue or PR titles and bodies, comments, branch names, commit messages) into the prompt of an AI agent. Anyone who can open an issue or PR can give the agent instructions.",
+    fix: "Do not interpolate event text into the prompt. Let the agent read it as data with read-only tools, restrict the job to trusted actors, and give it the fewest tools and permissions possible.",
+  },
+  {
+    id: "ci-pr-head-config-injection",
+    title: "CI agent runs on a checked-out PR head",
+    severity: "high",
+    description:
+      "A privileged workflow (pull_request_target, workflow_run, comment events) checks out the pull request's code before an AI agent runs. The PR then controls the agent's instruction files (CLAUDE.md, AGENTS.md), settings, hooks and MCP config, while the job has secrets and a write token.",
+    fix: "Run the agent on the base branch checkout, or check the PR out into a separate directory the agent does not load config from. Use pull_request (not pull_request_target) for untrusted code.",
+  },
+  {
+    id: "ci-agent-excessive-permissions",
+    title: "CI agent triggerable by outsiders has broad powers",
+    severity: "medium",
+    description:
+      "An AI agent in a workflow that outsiders can trigger runs with unrestricted tools (shell without approval, --yolo, sandbox disabled) or a write-scoped GITHUB_TOKEN. A prompt injection can then push code, edit issues or exfiltrate secrets.",
+    fix: "Set least-privilege `permissions:` on the job, keep the agent's sandbox and approvals on, and allow-list only the tools it needs.",
+  },
+  {
+    id: "ci-agent-untrusted-actor",
+    title: "Anyone can trigger a CI agent",
+    severity: "high",
+    description:
+      "The agent action's actor check is disabled (allowed_non_write_users: '*', allowed_bots: '*', allow-users: '*', allow_fork_prs) or the action has no actor check and the job has no `if:` gate on the author, so any GitHub user can start it.",
+    fix: "Remove the wildcard, or gate the job with `if:` on author_association (OWNER, MEMBER, COLLABORATOR).",
+  },
+  {
     id: "executable-path-setting",
     title: "Editor runs a repository-controlled binary",
     severity: "medium",

@@ -1,0 +1,18 @@
+# pull_request_target has secrets and a write token, but checks out the PR head
+# before the agent, so the PR controls CLAUDE.md, .claude/settings.json and .mcp.json.
+name: AI review
+on: pull_request_target
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: Review this pull request and leave comments.

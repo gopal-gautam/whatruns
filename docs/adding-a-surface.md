@@ -101,3 +101,20 @@ If the tool can be abused in an interesting way, add a file to
 - Add a line to `CHANGELOG.md` under **Unreleased**.
 
 Then run `npm run check`.
+
+## Adding an AI agent action for CI
+
+AI agents in GitHub workflows are handled by one surface,
+`src/surfaces/github-actions.ts`, with a small **adapter** per action. To support
+another action, add an entry to `ADAPTERS`:
+
+- `match`: a regex for the `uses:` slug, for example `/^acme\/agent-action(?:@|$)/i`.
+- `facts(inputs)`: given the step's `with:` inputs as strings, return
+  - `prompt`: the inputs that become the agent's instructions,
+  - `dangerous`: inputs that remove approvals or the sandbox,
+  - `openTrigger`: inputs that turn off the action's own actor check,
+  - `checksActor`: whether the action checks the actor's write access by default.
+
+Read the action's `action.yml` and security docs, link them in a comment, and add
+a workflow to `test/fixtures/ci/` with a test in `test/ci-agents.test.ts`. For a CLI
+used in `run:` steps, add an entry to `CLI_AGENTS` instead.

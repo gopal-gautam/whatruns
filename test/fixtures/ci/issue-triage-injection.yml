@@ -1,0 +1,19 @@
+# Any GitHub user can open an issue, and its title/body go straight into the prompt
+# of an agent that runs with --yolo and the default token.
+name: AI triage
+on:
+  issues:
+    types: [opened]
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Triage with Gemini
+        uses: google-github-actions/run-gemini-cli@v0
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: |
+            Label this issue.
+            Title: ${{ github.event.issue.title }}
+            Body: ${{ github.event.issue.body }}

@@ -1,0 +1,24 @@
+# The action's write-access check is switched off, permission prompts are skipped,
+# and the comment reaches the prompt through an env variable.
+name: Claude
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  claude:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      REQUEST: ${{ github.event.comment.body }}
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          claude_args: --dangerously-skip-permissions
+          prompt: "Do what the user asked: $REQUEST"
+      - name: Ask Claude directly
+        run: |
+          claude -p "Summarize: ${{ github.event.issue.title }}" --dangerously-skip-permissions

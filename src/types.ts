@@ -90,7 +90,16 @@ export const TRIGGER_INFO: Record<Trigger, { label: string; description: string 
 };
 
 export type ExecutionKind =
-  "hook" | "mcp-server" | "task" | "lifecycle" | "git-hook" | "script" | "helper" | "agent-command" | "context";
+  | "hook"
+  | "mcp-server"
+  | "task"
+  | "lifecycle"
+  | "git-hook"
+  | "script"
+  | "helper"
+  | "agent-command"
+  | "context"
+  | "ci-agent";
 
 export interface ExecutionPoint {
   /** Stable identifier derived from surface, file, event and command. */

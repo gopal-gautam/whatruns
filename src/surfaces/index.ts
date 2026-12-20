@@ -9,6 +9,7 @@ import { cursor } from "./cursor.ts";
 import { devcontainer } from "./devcontainer.ts";
 import { geminiCli } from "./gemini-cli.ts";
 import { git } from "./git.ts";
+import { githubActions } from "./github-actions.ts";
 import { kiro } from "./kiro.ts";
 import { packages } from "./packages.ts";
 import { shellEnv } from "./shell-env.ts";
@@ -38,6 +39,7 @@ export const SURFACES: Surface[] = [
   shellEnv,
   packages,
   git,
+  githubActions,
 ];
 
 export function surfaceById(id: string): Surface | undefined {
