@@ -73,6 +73,11 @@ export function renderText(report: ScanReport, opts: TextOptions): string {
   out.push(
     `${c.bold("whatruns")} ${c.dim(`v${report.tool.version}`)} ${c.dim("·")} ${report.root} ${c.dim(`· ${report.filesScanned} files parsed · ${report.durationMs} ms`)}`,
   );
+  if (report.diff) {
+    out.push(
+      c.dim(`diff ${report.diff.base} → ${report.diff.head}: showing only what the head adds or newly triggers`),
+    );
+  }
 
   const byExec = new Map<string, Finding[]>();
   const configFindings: Finding[] = [];
@@ -130,18 +135,38 @@ export function renderText(report: ScanReport, opts: TextOptions): string {
     }
   }
 
+  if (report.diff?.removed.length && !opts.onlyFindings) {
+    out.push("");
+    out.push(`${c.bold(c.magenta("REMOVED"))} ${c.dim("— execution points that no longer exist in the head")}`);
+    for (const e of report.diff.removed) {
+      out.push(`  ${c.dim("-")} ${e.tool}${e.event ? c.dim(` · ${e.event}`) : ""}  ${loc(e.file, e.line)}`);
+    }
+  }
+
   // Summary.
   out.push("");
   const s = report.summary;
+  if (report.diff) {
+    out.push(
+      `${c.bold(String(report.diff.added))} new execution point(s), ${report.diff.removed.length} removed · ` +
+        `new findings: ${
+          (["critical", "high", "medium", "low", "info"] as const)
+            .filter((k) => s.findings[k] > 0)
+            .map((k) => `${s.findings[k]} ${k}`)
+            .join(", ") || "none"
+        }`,
+    );
+  }
   const counts = (["critical", "high", "medium", "low", "info"] as const)
     .filter((k) => s.findings[k] > 0)
     .map((k) => `${s.findings[k]} ${k}`);
   const contextCount = report.executions.filter((e) => e.kind === "context").length;
-  out.push(
-    `${c.bold(String(s.executions))} execution points across ${s.tools.filter((t) => report.executions.some((e) => e.tool === t && e.kind !== "context")).length} tools` +
-      `${contextCount ? `, ${contextCount} agent instruction files` : ""}` +
-      ` · findings: ${counts.length ? counts.join(", ") : "none"}`,
-  );
+  if (!report.diff)
+    out.push(
+      `${c.bold(String(s.executions))} execution points across ${s.tools.filter((t) => report.executions.some((e) => e.tool === t && e.kind !== "context")).length} tools` +
+        `${contextCount ? `, ${contextCount} agent instruction files` : ""}` +
+        ` · findings: ${counts.length ? counts.join(", ") : "none"}`,
+    );
   if (hiddenContexts && !opts.onlyFindings) {
     out.push(c.dim(`${hiddenContexts} instruction file(s) without findings not shown (see --format json)`));
   }

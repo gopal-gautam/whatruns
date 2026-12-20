@@ -98,6 +98,8 @@ whatruns . -f markdown             # PR comment or $GITHUB_STEP_SUMMARY
 whatruns . --fail-on medium        # exit 1 on medium or worse (default: high)
 whatruns . -s claude-code,vscode   # only some surfaces
 whatruns ~/Downloads/repo --no-config   # untrusted repo: ignore its .whatruns.yml
+whatruns diff origin/main          # only what your working tree adds vs. a git ref
+whatruns diff main --head pr-branch     # compare two refs without checking out
 whatruns surfaces                  # what is supported
 whatruns rules                     # detection rules
 ```
@@ -163,6 +165,20 @@ ignore:
 > findings. `whatruns` always prints how many findings the config suppressed. When
 > you scan a repository you don't trust, pass `--no-config`.
 
+## Reviewing pull requests
+
+`whatruns diff <base>` reads the base side straight from git (no checkout) and
+reports only:
+
+- **new execution points**, such as a hook added in the PR, and
+- **new findings**, such as an existing MCP server changed to `@latest`.
+
+Execution points the PR removes are listed separately. Moving code around does not
+create noise, because execution point ids don't depend on line numbers.
+
+In `diff` mode, the config is read from the **base** ref, never from the PR. A PR
+can't add a `.whatruns.yml` that silences itself.
+
 ## Library use
 
 ```ts
@@ -187,7 +203,7 @@ The JSON report (`--format json`) has a stable `schemaVersion`. See
 
 ## Roadmap
 
-- [ ] `whatruns diff <base>`: report only new or changed execution points in a PR
+- [x] `whatruns diff <base>`: report only new or changed execution points in a PR
 - [x] SARIF output for GitHub code scanning, Markdown output for PR comments
 - [ ] A GitHub Action
 - [ ] Follow referenced scripts (`./setup.sh`) one level deep

@@ -1,10 +1,12 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { ConfigError, emptyConfig, loadConfig, parseConfig, type WhatrunsConfig } from "./config.ts";
+import { diff } from "./diff.ts";
+import { GitError, GitRefSource } from "./git-source.ts";
 import { FORMATS, type Format, render } from "./report/index.ts";
 import { allRules } from "./rules/index.ts";
 import { exceeds, scan } from "./scan.ts";
-import { FsSource } from "./source.ts";
+import { type FileSource, FsSource } from "./source.ts";
 import { SURFACES } from "./surfaces/index.ts";
 import { isSeverity, type Severity } from "./types.ts";
 import { VERSION } from "./version.ts";
@@ -14,6 +16,7 @@ Know what executes before you click "Trust this folder".
 
 Usage
   whatruns [path]              Map everything that can execute from this repo (default: .)
+  whatruns diff <base> [path]  Only what the working tree (or --head) adds compared to git ref <base>
   whatruns surfaces            List supported tools and the files they read
   whatruns rules               List detection rules
 
@@ -26,6 +29,7 @@ Options
       --no-config          Ignore the repository's .whatruns.yml (use for untrusted repos)
       --config <file>      Use this config file instead of the repository's
       --no-color           Disable colors (also honours NO_COLOR)
+      --head <ref>         diff: compare against this git ref instead of the working tree
   -h, --help               Show help
   -v, --version            Show version
 
@@ -89,7 +93,9 @@ function main(argv: string[], io: CliIO): number {
   const [first, ...rest] = positionals;
   if (first === "surfaces") return listSurfaces(io, format);
   if (first === "rules") return listRules(io, format);
+  if (first === "diff") return runDiff(rest, values, io, format, color);
   if (rest.length) throw new UsageError(`unexpected argument "${rest[0]}"`);
+  if (values.head) throw new UsageError("--head is only valid with `whatruns diff`");
 
   const target = first ?? ".";
   if (!existsSync(target) || !statSync(target).isDirectory()) {
@@ -102,6 +108,31 @@ function main(argv: string[], io: CliIO): number {
   const surfaces = resolveSurfaces(values.surface);
 
   const report = scan(source, { config, surfaces, root: target });
+  emit(io, values.output, render(report, format, { color, onlyFindings: values["only-findings"], failOn }));
+  return exceeds(report, failOn) ? 1 : 0;
+}
+
+function runDiff(args: string[], values: Values, io: CliIO, format: Format, color: boolean): number {
+  const [baseRef, path = ".", extra] = args;
+  if (!baseRef) throw new UsageError("diff needs a base ref, e.g. `whatruns diff origin/main`");
+  if (extra) throw new UsageError(`unexpected argument "${extra}"`);
+  if (!existsSync(path) || !statSync(path).isDirectory()) throw new UsageError(`"${path}" is not a directory`);
+
+  let base: GitRefSource;
+  let head: FileSource;
+  try {
+    base = new GitRefSource(path, baseRef);
+    head = values.head ? new GitRefSource(path, values.head) : new FsSource(path);
+  } catch (err) {
+    if (err instanceof GitError) throw new UsageError(err.message);
+    throw err;
+  }
+  // Trust the base side's config, never the head's: a PR must not be able to silence itself.
+  const config = resolveConfig(values, () => loadConfig(base));
+  const failOn = resolveFailOn(values["fail-on"], config);
+  const surfaces = resolveSurfaces(values.surface);
+
+  const report = diff(base, head, { config, surfaces, root: path });
   emit(io, values.output, render(report, format, { color, onlyFindings: values["only-findings"], failOn }));
   return exceeds(report, failOn) ? 1 : 0;
 }
@@ -120,6 +151,7 @@ function parseCli(argv: string[]) {
       "no-config": { type: "boolean" },
       config: { type: "string" },
       "no-color": { type: "boolean" },
+      head: { type: "string" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },

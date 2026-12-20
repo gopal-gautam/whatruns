@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `whatruns diff <base> [path] [--head <ref>]` reports only new execution points
+  and new findings compared to a git ref.
+  - It reads git objects directly, with no checkout, using hardened git flags.
+  - It ignores line moves.
+  - It loads the config from the base ref, so a PR cannot suppress its own
+    findings.
+- `GitRefSource` and `diff()` are exported in the library API.
 - `--format sarif`: SARIF 2.1.0 for GitHub code scanning. It includes a rule
   catalog with `security-severity`, stable `partialFingerprints`, and suppressed
   findings marked with their justification.

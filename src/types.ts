@@ -224,4 +224,13 @@ export interface ScanReport {
     findings: Record<Severity, number>;
     highest: Severity | null;
   };
+  /** Present for `whatruns diff`: the report then only contains what head adds. */
+  diff?: {
+    base: string;
+    head: string;
+    /** Number of execution points that are new in head. */
+    added: number;
+    /** Execution points present in base but gone from head. */
+    removed: Array<ExecutionPoint & { severity: Severity }>;
+  };
 }

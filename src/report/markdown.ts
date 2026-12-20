@@ -27,10 +27,17 @@ export function renderMarkdown(report: ScanReport): string {
   const out: string[] = [];
   out.push(`### whatruns: ${counts.length ? counts.join(" · ") : "✅ no findings"}`);
   out.push("");
-  out.push(
-    `${s.executions} execution point(s) across ${s.tools.length} tool(s) in \`${cell(report.root)}\`.` +
-      (report.suppressed.length ? ` ${report.suppressed.length} finding(s) suppressed by config.` : ""),
-  );
+  const suppressed = report.suppressed.length ? ` ${report.suppressed.length} finding(s) suppressed by config.` : "";
+  if (report.diff) {
+    out.push(
+      `Changes from \`${cell(report.diff.base)}\` to \`${cell(report.diff.head)}\`: ` +
+        `**${report.diff.added}** new execution point(s), ${report.diff.removed.length} removed.${suppressed}`,
+    );
+  } else {
+    out.push(
+      `${s.executions} execution point(s) across ${s.tools.length} tool(s) in \`${cell(report.root)}\`.${suppressed}`,
+    );
+  }
 
   const execs = new Map(report.executions.map((e) => [e.id, e]));
   if (report.findings.length) {
@@ -49,7 +56,9 @@ export function renderMarkdown(report: ScanReport): string {
   const points = report.executions.filter((e) => e.kind !== "context");
   if (points.length) {
     out.push("");
-    out.push(`<details><summary>All ${points.length} execution points</summary>`);
+    out.push(
+      `<details><summary>${report.diff ? "New or affected" : "All"} ${points.length} execution points</summary>`,
+    );
     out.push("");
     out.push("| | When | Tool | Event | Where | Command |");
     out.push("|---|---|---|---|---|---|");

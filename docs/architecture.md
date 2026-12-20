@@ -19,8 +19,22 @@ A `FileSource` lists repo-relative paths and reads files. Implementations:
     `dir/.git` marker so the git surface can report it.
 - `MemorySource` holds files in memory. Tests and embedders use it.
 
-A `GitRefSource` is planned for `diff` mode. It will read files from a commit, so
-PR checks can compare base and head without checking anything out.
+- `GitRefSource` (`src/git-source.ts`) reads files from a commit with `git ls-tree`
+  and `git cat-file`, so `diff` can compare base and head without a checkout.
+  - It hardens git against untrusted repositories: no pager, no fsmonitor, no
+    system config.
+  - It rejects refs that look like options.
+
+## Diff mode (`src/diff.ts`)
+
+`diff(base, head)` scans both sides with the same config, then keeps:
+
+- execution points whose id is new in head,
+- findings whose identity (rule, file, message, execution id, but **not** line) is
+  new in head.
+
+Execution points that disappear go into `report.diff.removed`. The CLI loads the
+config from the base ref.
 
 ## 2. Surfaces (`src/surfaces/*.ts`)
 
