@@ -53,6 +53,11 @@ describe("cli", () => {
     expect(report.findings.length).toBeGreaterThan(10);
   });
 
+  it("emits SARIF and Markdown", () => {
+    expect(JSON.parse(cli(evil, "-f", "sarif").stdout).version).toBe("2.1.0");
+    expect(cli(evil, "-f", "markdown").stdout).toContain("### whatruns:");
+  });
+
   it("writes to --output", () => {
     const out = join(tmp, "report.json");
     cli(evil, "-f", "json", "-o", out, "--fail-on", "none");

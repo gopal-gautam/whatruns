@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `--format sarif`: SARIF 2.1.0 for GitHub code scanning. It includes a rule
+  catalog with `security-severity`, stable `partialFingerprints`, and suppressed
+  findings marked with their justification.
+- `--format markdown`: a compact findings table plus a collapsible list of all
+  execution points, for PR comments and `$GITHUB_STEP_SUMMARY`.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

@@ -93,6 +93,8 @@ whatruns --help
 whatruns [path]                    # map a repository (default: .)
 whatruns . --only-findings         # hide execution points without findings
 whatruns . --format json           # machine-readable report (schemaVersion: 1)
+whatruns . -f sarif -o whatruns.sarif   # GitHub code scanning / any SARIF viewer
+whatruns . -f markdown             # PR comment or $GITHUB_STEP_SUMMARY
 whatruns . --fail-on medium        # exit 1 on medium or worse (default: high)
 whatruns . -s claude-code,vscode   # only some surfaces
 whatruns ~/Downloads/repo --no-config   # untrusted repo: ignore its .whatruns.yml
@@ -111,7 +113,7 @@ Exit codes: `0` ok, `1` findings at or above `--fail-on`, `2` usage or runtime e
 | `on-enter`       | your shell `cd`s into the directory             | direnv `.envrc`, mise hooks and `env._.source`                                                                                                                                                                                                                                                                                                |
 | `on-session`     | an agent session starts                         | Claude Code `SessionStart` hooks, status line, `apiKeyHelper`, plugins, MCP servers (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `.codex/config.toml`, `.zed/settings.json`); Cursor background-agent `environment.json`; Copilot `copilot-setup-steps.yml` and `sessionStart` hooks; Gemini tool discovery |
 | `on-agent-event` | the agent edits files, calls tools, stops…      | Claude Code / Gemini CLI / Cursor / Windsurf / Copilot hooks, Codex `notify`                                                                                                                                                                                                                                                                  |
-| `on-command`     | you run a repo-defined slash command            | Claude Code `!`cmd`` in `.claude/commands` & skills, Gemini `!{cmd}` in `.gemini/commands`                                                                                                                                                                                                                                                    |
+| `on-command`     | you run a repo-defined slash command            | Claude Code `` !`cmd` `` in `.claude/commands` & skills, Gemini `!{cmd}` in `.gemini/commands`                                                                                                                                                                                                                                                |
 | `on-install`     | you install dependencies                        | `package.json` install lifecycle scripts (all workspaces), `setup.py`, in-tree Python build backends                                                                                                                                                                                                                                          |
 | `on-git`         | you commit, push, check out…                    | husky, lefthook, pre-commit, `.githooks`, `ext::` submodule URLs                                                                                                                                                                                                                                                                              |
 | `in-context`     | the agent loads its instructions                | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.cursor/rules`, `.windsurf/rules`, `.github/copilot-instructions.md`, prompts, skills, subagents                                                                                                                                                                                      |
@@ -186,7 +188,7 @@ The JSON report (`--format json`) has a stable `schemaVersion`. See
 ## Roadmap
 
 - [ ] `whatruns diff <base>`: report only new or changed execution points in a PR
-- [ ] SARIF output for GitHub code scanning, Markdown output for PR comments
+- [x] SARIF output for GitHub code scanning, Markdown output for PR comments
 - [ ] A GitHub Action
 - [ ] Follow referenced scripts (`./setup.sh`) one level deep
 - [ ] More surfaces: JetBrains, Continue, Kiro, opencode, Cline, Roo, Aider, Amp, Nix `shellHook`, `.code-workspace` files
