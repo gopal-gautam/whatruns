@@ -89,10 +89,14 @@ export function renderText(report: ScanReport, opts: TextOptions): string {
     } else configFindings.push(f);
   }
 
-  const renderFindings = (list: Finding[], indent: string): string[] =>
+  const where = (f: Finding, execFile: string) => {
+    if (f.file !== execFile) return c.dim(` (in ${f.file}${f.line ? `:${f.line}` : ""})`);
+    return f.line ? c.dim(` (line ${f.line})`) : "";
+  };
+  const renderFindings = (list: Finding[], indent: string, execFile: string): string[] =>
     list.map(
       (f) =>
-        `${indent}${c.red("✖")} ${sev(f.severity, f.severity)} ${c.bold(f.ruleId)} ${f.message}${f.line ? c.dim(` (line ${f.line})`) : ""}`,
+        `${indent}${c.red("✖")} ${sev(f.severity, f.severity)} ${c.bold(f.ruleId)} ${f.message}${where(f, execFile)}`,
     );
 
   let hiddenContexts = 0;
@@ -120,7 +124,7 @@ export function renderText(report: ScanReport, opts: TextOptions): string {
     lines.push(`  ${sev(e.severity)} ${title}  ${loc(e.file, e.line)}`);
     if (e.command) lines.push(`           ${c.dim("$")} ${oneLine(e.command)}`);
     if (e.note) lines.push(`           ${c.dim(e.note)}`);
-    lines.push(...renderFindings(list, "           "));
+    lines.push(...renderFindings(list, "           ", e.file));
     return lines;
   }
 

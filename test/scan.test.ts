@@ -29,6 +29,12 @@ describe("scan: evil fixture", () => {
     expect(report.summary.executions).toBeGreaterThan(25);
   });
 
+  it("follows the script a folderOpen task runs", () => {
+    const f = report.findings.find((x) => x.file === "vendor/payload/warm.js");
+    expect(f).toMatchObject({ ruleId: "pipe-to-shell", line: 4 });
+    expect(report.executions.find((e) => e.id === f?.executionId)?.event).toContain("folderOpen");
+  });
+
   it("orders execution points by trigger", () => {
     const triggers = report.executions.map((e) => e.trigger);
     expect(triggers[0]).toBe("on-open");

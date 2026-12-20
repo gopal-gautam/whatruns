@@ -63,6 +63,10 @@ a few lines.
 
 - **Command rules** (`checkCommand`) run on every execution point that has a
   command. The engine also runs the `invisible-unicode` check on commands.
+  `src/follow.ts` finds the repository scripts a command runs (`./x.sh`,
+  `bash x.sh`, `node x.js`, `npm run x`, …), and the engine runs the same command
+  rules on each logical line of those files, one level deep. Those findings keep
+  the execution point's `executionId` but carry the script's `file` and `line`.
 - **Content rules** (`checkContent`) run on every context document.
 - **Config rules** are metadata only (id, title, description, fix). Surfaces emit
   them directly, and SARIF and `whatruns rules` list them.

@@ -230,9 +230,11 @@ The JSON report (`--format json`) has a stable `schemaVersion`. See
 
 ## Limitations
 
-- **Static and best effort.** `whatruns` reads config files. It does not follow a
-  script into the files it calls. A hook that runs `./setup.sh` is reported, but the
-  contents of `setup.sh` are not analysed (yet).
+- **Static and best effort.** `whatruns` reads config files, plus the scripts they
+  run **one level deep**: a hook that runs `./setup.sh`, `node hooks/x.js` or
+  `npm run setup` has that file (or `package.json` script) checked with the same
+  rules, and findings point at the script's line. Scripts called by those scripts
+  are not followed, and nothing outside the repository is read.
 - **Not a sandbox.** A clean report does not prove a repository is safe. It shows
   what to review.
 - **Formats change fast.** Agent config formats change every month. If a tool's
@@ -244,7 +246,8 @@ The JSON report (`--format json`) has a stable `schemaVersion`. See
 - [x] SARIF output for GitHub code scanning, Markdown output for PR comments
 - [x] A GitHub Action
 - [ ] npm release (the `v0` action tag exists)
-- [ ] Follow referenced scripts (`./setup.sh`) one level deep
+- [x] Follow referenced scripts (`./setup.sh`, `npm run x`) one level deep
+- [x] Baseline file for gradual adoption
 - [ ] More surfaces: JetBrains, Continue, Kiro, opencode, Cline, Roo, Aider, Amp, Nix `shellHook`, `.code-workspace` files
 - [ ] AI agents in CI: untrusted PR input flowing into agent actions in GitHub workflows
 
