@@ -34,7 +34,7 @@ jobs:
         with:
           persist-credentials: false
       - id: whatruns
-        uses: gopal-gautam/whatruns@main # pin a release tag or commit SHA in production
+        uses: gopal-gautam/whatruns@v0 # or pin a release commit SHA
       - if: always() && steps.whatruns.outputs.sarif-file != ''
         uses: github/codeql-action/upload-sarif@v4
         with:

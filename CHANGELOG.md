@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-20
+
+First public release.
+
 ### Added
 
 - A composite GitHub Action (`action.yml`).
@@ -26,11 +30,6 @@ All notable changes to this project are documented here. The format follows
   findings marked with their justification.
 - `--format markdown`: a compact findings table plus a collapsible list of all
   execution points, for PR comments and `$GITHUB_STEP_SUMMARY`.
-
-## [0.1.0] - 2026-12-20
-
-### Added
-
 - The execution map: every place a repository can make a tool run a command,
   grouped by trigger (`on-open`, `on-container`, `on-enter`, `on-session`,
   `on-agent-event`, `on-command`, `on-install`, `on-git`, `in-context`).

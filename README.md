@@ -186,7 +186,7 @@ can't add a `.whatruns.yml` that silences itself.
   with:
     persist-credentials: false
 - id: whatruns
-  uses: gopal-gautam/whatruns@main # pin a tag or SHA in production
+  uses: gopal-gautam/whatruns@v0 # or pin a release commit SHA
   with:
     fail-on: high # diff mode on PRs, full scan on pushes
 - if: always() && steps.whatruns.outputs.sarif-file != ''
@@ -227,7 +227,7 @@ The JSON report (`--format json`) has a stable `schemaVersion`. See
 - [x] `whatruns diff <base>`: report only new or changed execution points in a PR
 - [x] SARIF output for GitHub code scanning, Markdown output for PR comments
 - [x] A GitHub Action
-- [ ] npm release and a pinned `v0` action tag
+- [ ] npm release (the `v0` action tag exists)
 - [ ] Follow referenced scripts (`./setup.sh`) one level deep
 - [ ] More surfaces: JetBrains, Continue, Kiro, opencode, Cline, Roo, Aider, Amp, Nix `shellHook`, `.code-workspace` files
 - [ ] AI agents in CI: untrusted PR input flowing into agent actions in GitHub workflows
