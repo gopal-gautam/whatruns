@@ -8,6 +8,19 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- New surfaces:
+  - `kiro`: agent hooks in `.kiro/hooks/*.json` (Kiro 1.0) and `*.kiro.hook`
+    (0.x), steering files, and `.kiro/settings/mcp.json` (flags
+    `autoApprove: ["*"]`).
+  - `continue`: MCP servers from workspace `.continue/` YAML blocks (a list) and
+    JSON files, configs in `.continue/agents/`, rules and prompts.
+  - `cline`: `.clinerules` (file or directory), `.cline/rules`, workflows, and
+    hooks in `.clinerules/hooks/` / `.cline/hooks/` named after their event.
+  - `roo`: `.roo/mcp.json` (flags `alwaysAllow: ["*"]`), `.roo/rules*`,
+    `.roorules*` and `.roomodes`.
+- Nix `shellHook` in `flake.nix` / `shell.nix` (and `default.nix` for
+  `use nix`): `on-enter` when `.envrc` has `use flake` / `use nix`, otherwise
+  `on-command` (`nix develop` / `nix-shell`).
 - Command rules now follow the scripts an execution point runs, one level deep:
   `./setup.sh`, `bash x.sh`, `node hooks/x.js`, `pwsh -File x.ps1`,
   `"$CLAUDE_PROJECT_DIR"/x.sh`, and `npm|pnpm|yarn|bun run <script>` via
@@ -15,7 +28,6 @@ All notable changes to this project are documented here. The format follows
   severity of the execution point that runs it. Files are only read (capped at
   256 KiB), never executed. Library users can turn this off with
   `followScripts: false`.
-
 - Baselines for gradual adoption: `--write-baseline <file>` records the current
   findings, and later scans report them as suppressed. `.whatruns-baseline.json` is
   loaded automatically (or pass `--baseline <file>`). It matches without line
