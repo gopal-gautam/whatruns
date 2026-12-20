@@ -44,12 +44,33 @@ describe("uses-sudo", () => {
     "pkexec systemctl restart x",
     "runas /user:Administrator cmd.exe",
     'powershell -c "Start-Process powershell -Verb RunAs"',
+    "npm ci && sudo make install",
+    "DEBIAN_FRONTEND=noninteractive sudo apt-get update",
+    "echo $(sudo cat /etc/hosts)",
+    "xargs -0 sudo rm",
+    "su -c 'make install'",
+    "su - root",
+    "run0 systemctl restart x",
+    "gsudo choco install x",
   ])("flags %s", (cmd) => {
     expect(hits(elevatedCommand, cmd)).toHaveLength(1);
   });
 
-  it.each(["npx sudoku", "node scripts/pseudo.js", "npm test", "git status"])("does not flag %s", (cmd) => {
+  it.each([
+    "npx sudoku",
+    "node scripts/pseudo.js",
+    "npm test",
+    "git status",
+    "grep -r sudo docs/",
+    'echo "use sudo if needed"',
+    "./scripts/sudo-check.sh",
+    "summary --su",
+  ])("does not flag %s", (cmd) => {
     expect(hits(elevatedCommand, cmd)).toEqual([]);
+  });
+
+  it("names the elevation tool", () => {
+    expect(hits(elevatedCommand, "x && doas y")[0]?.message).toContain("doas");
   });
 });
 

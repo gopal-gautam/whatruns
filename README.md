@@ -133,7 +133,7 @@ Exit codes: `0` ok, `1` findings at or above `--fail-on`, `2` usage or runtime e
 | `network-access`                 | medium          | downloads or uploads (high for raw IP addresses)                                                                                                      |
 | `unpinned-package`               | medium          | `npx -y pkg`, `uvx pkg`, `pipx run`, `bunx`, `pnpm dlx` without an exact version                                                                      |
 | `hardcoded-secret`               | high            | GitHub, GitLab, Anthropic, OpenAI, AWS, Google, Slack and npm tokens; private keys                                                                    |
-| `uses-sudo`                      | medium          | `sudo`, `doas`, `pkexec`, `runas`, `Start-Process -Verb RunAs`                                                                                        |
+| `uses-sudo`                      | medium          | `sudo`, `doas`, `pkexec`, `run0`, `gsudo`, `su -c`, `runas`, `Start-Process -Verb RunAs` in command position                                          |
 | `invisible-unicode`              | high → critical | Unicode tag characters (decoded for you), bidi overrides, zero-width characters in instructions or commands                                           |
 | `hidden-instructions`            | medium          | HTML comments in instruction files that give the agent orders                                                                                         |
 | `env-override`                   | high            | `*_BASE_URL`, proxies, `NODE_OPTIONS`, `LD_PRELOAD`, `PATH`, disabled TLS in agent/terminal env                                                       |
