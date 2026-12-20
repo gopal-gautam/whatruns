@@ -13,7 +13,6 @@ All notable changes to this project are documented here. The format follows
   `.idea/runConfigurations/`, `.run/*.run.xml` and a committed
   `.idea/workspace.xml`, including what they run before launch. Shell Script run
   configurations are `on-command`.
-
 - The `uses-sudo` rule flags commands that elevate privileges with `sudo`,
   `doas`, `pkexec`, `runas` or `Start-Process -Verb RunAs`.
 - `github-actions` surface: AI agents in GitHub workflows become `on-ci`
