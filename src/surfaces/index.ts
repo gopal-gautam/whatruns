@@ -1,5 +1,6 @@
 import type { Surface } from "../types.ts";
 import { agentsMd } from "./agents-md.ts";
+import { aider } from "./aider.ts";
 import { claudeCode } from "./claude-code.ts";
 import { cline, roo } from "./cline.ts";
 import { codex } from "./codex.ts";
@@ -37,6 +38,7 @@ export const SURFACES: Surface[] = [
   continueDev,
   cline,
   roo,
+  aider,
   agentsMd,
   devcontainer,
   shellEnv,
