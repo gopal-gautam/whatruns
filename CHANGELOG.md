@@ -52,6 +52,12 @@ All notable changes to this project are documented here. The format follows
   loaded automatically (or pass `--baseline <file>`). It matches without line
   numbers, is ignored with `--no-config`, and `diff` reads it from the base ref.
 
+### Security
+
+- Scans never read files outside the scanned directory. Paths that come from
+  repository content and leave the root through `..`, an absolute path or a
+  symlinked directory are ignored.
+
 ## [0.1.0] - 2026-12-20
 
 First public release.
