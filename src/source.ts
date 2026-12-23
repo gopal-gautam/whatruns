@@ -1,5 +1,5 @@
-import { lstatSync, readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /** Where a scan reads files from: a directory on disk, a git ref, an in-memory map. */
 export interface FileSource {
@@ -37,10 +37,16 @@ export function looksBinary(buf: Buffer): boolean {
   return false;
 }
 
+function isInside(root: string, abs: string): boolean {
+  const rel = relative(root, abs);
+  return rel !== "" && rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+}
+
 export class FsSource implements FileSource {
   readonly root: string;
   readonly label: string;
   private cache: string[] | undefined;
+  private realRoot: string | undefined;
 
   constructor(root: string) {
     this.root = resolve(root);
@@ -82,11 +88,19 @@ export class FsSource implements FileSource {
     return out;
   }
 
+  /**
+   * Paths can come from repository content (an Aider `read:` list, a script a
+   * hook runs), so a read never leaves the root: no `..`, no absolute paths,
+   * and no symlinked directory on the way to the file.
+   */
   read(path: string): string | undefined {
-    const abs = join(this.root, path);
+    const abs = resolve(this.root, path);
+    if (!isInside(this.root, abs)) return undefined;
     try {
       const st = lstatSync(abs);
       if (!st.isFile() || st.size > MAX_FILE_BYTES) return undefined;
+      this.realRoot ??= realpathSync(this.root);
+      if (!isInside(this.realRoot, realpathSync(abs))) return undefined;
       const buf = readFileSync(abs);
       if (looksBinary(buf)) return undefined;
       return buf.toString("utf8");
