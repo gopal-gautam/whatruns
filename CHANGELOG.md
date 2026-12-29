@@ -53,6 +53,13 @@ All notable changes to this project are documented here. The format follows
   loaded automatically (or pass `--baseline <file>`). It matches without line
   numbers, is ignored with `--no-config`, and `diff` reads it from the base ref.
 
+### Fixed
+
+- SARIF output no longer includes findings suppressed by `.whatruns.yml` or a
+  baseline. GitHub code scanning ignores SARIF `suppressions` and opened an alert
+  for each one. The run's `suppressedFindings` property counts them, and
+  `renderSarif(report, { includeSuppressed: true })` restores the old output.
+
 ### Security
 
 - Scans never read files outside the scanned directory. Paths that come from

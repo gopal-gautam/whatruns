@@ -67,6 +67,10 @@ jobs:
   itself never executes repository content. The workflow around it might.
 - When the step fails because of findings, later steps are skipped unless they use
   `if: always()`. That is why the SARIF upload above has `if: always()`.
+- Findings you ignore in `.whatruns.yml` or record in a baseline are left out of
+  the SARIF file, because code scanning ignores SARIF `suppressions` and would
+  open alerts for them. The SARIF run's `suppressedFindings` property counts them,
+  and `--format json` lists them.
 - SARIF upload from fork PRs needs `security-events: write`, which GitHub withholds
   from forks. The job summary and the step result still work.
 - The action needs Node.js 22 or newer. If the runner has an older version, the

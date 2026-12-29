@@ -42,9 +42,19 @@ describe("sarif", () => {
     expect(critical.properties["security-severity"]).toBe("9.5");
   });
 
-  it("includes suppressed findings with a justification", () => {
+  it("leaves suppressed findings out so code scanning does not open alerts for them", () => {
     const config = parseConfig("ignore:\n  - rule: unpinned-package\n    reason: reviewed\n", ".whatruns.yml");
-    const r = JSON.parse(renderSarif(scan(new FsSource(evil), { config }))).runs[0];
+    const suppressedReport = scan(new FsSource(evil), { config });
+    expect(suppressedReport.suppressed.length).toBeGreaterThan(0);
+    const r = JSON.parse(renderSarif(suppressedReport)).runs[0];
+    expect(r.results.some((x: { ruleId: string }) => x.ruleId === "unpinned-package")).toBe(false);
+    expect(r.results.some((x: { suppressions?: unknown[] }) => x.suppressions)).toBe(false);
+    expect(r.properties.suppressedFindings).toBe(suppressedReport.suppressed.length);
+  });
+
+  it("can include suppressed findings with a justification", () => {
+    const config = parseConfig("ignore:\n  - rule: unpinned-package\n    reason: reviewed\n", ".whatruns.yml");
+    const r = JSON.parse(renderSarif(scan(new FsSource(evil), { config }), { includeSuppressed: true })).runs[0];
     const suppressed = r.results.filter((x: { suppressions?: unknown[] }) => x.suppressions);
     expect(suppressed.length).toBeGreaterThan(0);
     expect(suppressed[0].suppressions[0].justification).toBe("reviewed");

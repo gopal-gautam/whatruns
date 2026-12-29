@@ -40,7 +40,12 @@ function fingerprint(f: Finding): string {
 
 const HELP_URI = "https://github.com/gopal-gautam/whatruns#rules";
 
-export function renderSarif(report: ScanReport): string {
+export interface SarifOptions {
+  /** Also emit suppressed findings, marked with SARIF `suppressions`. */
+  includeSuppressed?: boolean;
+}
+
+export function renderSarif(report: ScanReport, options: SarifOptions = {}): string {
   const rules = [...allRules(), PARSE_ERROR_RULE];
   const index = new Map(rules.map((r, i) => [r.id, i]));
   const execs = new Map<string, ExecutionPoint>(report.executions.map((e) => [e.id, e]));
@@ -100,11 +105,15 @@ export function renderSarif(report: ScanReport): string {
           },
         },
         invocations: [{ executionSuccessful: true }],
+        // Findings suppressed by config or baseline are left out unless asked for:
+        // GitHub code scanning ignores SARIF `suppressions` and would open an alert
+        // for each one. The JSON report always lists them.
         results: [
           ...report.findings.map((f) => result(f)),
-          ...report.suppressed.map((s) => result(s.finding, s.reason)),
+          ...(options.includeSuppressed ? report.suppressed.map((s) => result(s.finding, s.reason)) : []),
         ],
         properties: {
+          suppressedFindings: report.suppressed.length,
           executionPoints: report.summary.executions,
           tools: report.summary.tools,
         },
