@@ -54,7 +54,7 @@ const SCRIPT_EXT = /\.(?:sh|bash|zsh|fish|ps1|psm1|cmd|bat|js|mjs|cjs|ts|mts|cts
 
 export type Reference = { kind: "file"; path: string } | { kind: "npm-script"; name: string };
 
-function normalize(path: string): string | undefined {
+export function normalizeRepoPath(path: string): string | undefined {
   let p = path.replace(PATH_VARS, "").replace(/\\/g, "/");
   if (/^(?:[A-Za-z]:|\/|~|\$)/.test(p) || p.includes("://")) return undefined; // absolute, home, unresolved var
   const parts: string[] = [];
@@ -126,14 +126,14 @@ export function referencedScripts(command: string): Reference[] {
         break;
       }
       const target = tokens[j];
-      const path = target ? normalize(target) : undefined;
+      const path = target ? normalizeRepoPath(target) : undefined;
       if (path) refs.push({ kind: "file", path });
       continue;
     }
 
     // `./setup.sh`, `scripts/setup.sh`, `${workspaceFolder}/x.sh`
     if (/[\\/]/.test(first) || SCRIPT_EXT.test(first)) {
-      const path = normalize(first);
+      const path = normalizeRepoPath(first);
       if (path) refs.push({ kind: "file", path });
     }
   }
@@ -183,7 +183,7 @@ export function resolveReference(ref: Reference, execFile: string, ctx: FollowCo
   const dir = execFile.includes("/") ? execFile.slice(0, execFile.lastIndexOf("/")) : "";
   const candidates = [ref.path];
   if (dir) {
-    const rel = normalize(`${dir}/${ref.path}`);
+    const rel = normalizeRepoPath(`${dir}/${ref.path}`);
     if (rel) candidates.push(rel);
   }
   const path = candidates.find((p) => ctx.paths.has(p));
